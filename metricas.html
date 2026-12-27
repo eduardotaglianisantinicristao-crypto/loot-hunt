@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>LOOT HUNT — Métricas</title>
+<meta name="theme-color" content="#080811">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF2D95'/%3E%3Cstop offset='.55' stop-color='%238B5CF6'/%3E%3Cstop offset='1' stop-color='%2300E5FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 32 32 60 8 32Z' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080811;--bg2:#12121F;--card:#1C1C30;--input:#171726;--primary:#FF2D95;--secondary:#8B5CF6;--accent:#00E5FF;--text:#fff;--muted:#A1A1B5;--border:#303047;--shopee:#EE4D2D;--green:#22C55E;--grad:linear-gradient(110deg,#FF2D95,#8B5CF6 50%,#00E5FF)}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;padding:0 14px 60px}
+.wrap{max-width:880px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
+.logo{font-weight:800;letter-spacing:.06em;font-size:19px}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 16px}
+h2{font-size:17px;font-weight:900;margin:26px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px}
+.card .lb{color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.card .vl{font-size:30px;font-weight:900;margin-top:4px}
+.card .dt{color:var(--muted);font-size:12px;margin-top:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.n,th.n{text-align:right;font-weight:800;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.mut{color:var(--muted);font-size:12px}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin:10px 0 4px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.btn{background:var(--card);border:1.5px solid var(--primary);color:var(--text);border-radius:999px;padding:11px 20px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.note{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:22px}
+.note b{color:var(--text)}
+a{color:var(--accent)}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;padding:20px}
+#gate .box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 24px;max-width:360px;width:100%;text-align:center}
+#gate h1{font-size:20px;font-weight:900;margin-bottom:6px}
+#gate p{color:var(--muted);font-size:13.5px;margin-bottom:16px;line-height:1.5}
+#pin{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);border-radius:13px;padding:14px;font-size:20px;text-align:center;letter-spacing:.35em;outline:none}
+#pin:focus{border-color:var(--primary)}
+#gate .btn{width:100%;margin-top:12px;background:var(--grad);border:none}
+#gateErr{color:var(--primary);font-size:13px;font-weight:700;min-height:18px;margin-top:10px}
+.empty{color:var(--muted);font-size:13.5px;padding:14px 2px}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="box">
+    <h1>LOOT <span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">HUNT</span> · Métricas</h1>
+    <p>Campo do dono. Digita o código pra ver visitas e cliques pra Shopee.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Código de acesso">
+    <button class="btn" id="gateBtn">Entrar</button>
+    <div id="gateErr"></div>
+  </div>
+</div>
+
+<div class="wrap" id="panel" hidden>
+<header><span class="logo">LOOT <b>HUNT</b></span><span class="mut">· métricas do dono</span></header>
+<p class="sub">Visitas e cliques de saída pra Shopee, contados desde 27/12/2026. <span id="updatedAt"></span></p>
+<div class="row">
+  <button class="btn" id="refreshBtn">🔄 Atualizar números</button>
+  <button class="btn" id="csvBtn">📋 Exportar CSV</button>
+  <a class="btn" style="text-decoration:none;display:inline-block" href="./">← Voltar pro site</a>
+</div>
+<div class="bar" id="loadBar"><i></i></div>
+<p class="mut" id="loadTxt"></p>
+
+<h2>Resumo</h2>
+<div class="cards">
+  <div class="card"><div class="lb">Visitas</div><div class="vl" id="vVisitas">…</div><div class="dt" id="vVisitasHoje"></div></div>
+  <div class="card"><div class="lb">Cliques pra Shopee</div><div class="vl" id="vCliques">…</div><div class="dt" id="vCliquesHoje"></div></div>
+  <div class="card"><div class="lb">Clique por visita</div><div class="vl" id="vConv">…</div><div class="dt">cliques ÷ visitas</div></div>
+  <div class="card"><div class="lb">Cliques na vitrine</div><div class="vl" id="vVitrine">…</div><div class="dt">link da vitrine Shopee</div></div>
+</div>
+
+<h2>Últimos 7 dias</h2>
+<table><thead><tr><th>Dia</th><th class="n">Visitas</th><th class="n">Cliques Shopee</th></tr></thead><tbody id="daysBody"></tbody></table>
+
+<h2>Por categoria</h2>
+<table><thead><tr><th>Categoria</th><th class="n">Aberturas</th><th class="n">Cliques Shopee</th></tr></thead><tbody id="catsBody"></tbody></table>
+
+<h2>Produtos mais clicados</h2>
+<p class="mut" id="prodStatus">Carregando produtos…</p>
+<table><thead><tr><th>Produto</th><th>Categoria</th><th class="n">Preço exibido</th><th class="n">Cliques</th></tr></thead><tbody id="prodBody"></tbody></table>
+
+<h2>Últimos cliques neste aparelho</h2>
+<p class="mut">Registro local: só aparece clique feito neste celular/navegador. Os números globais acima contam todo mundo.</p>
+<div id="localLog"></div>
+
+<div class="note">
+<b>Clique não é compra.</b> Aqui você vê quantas pessoas saíram do LOOT HUNT pra Shopee, em qual produto e quando. Se a pessoa comprou de verdade — e quanto rendeu de comissão — só aparece na <b>central de afiliados da Shopee</b>. Use este painel pra saber o que chama atenção; use a central pra saber o que pagou.
+</div>
+</div>
+
+<script>
+const PRODUCTS=[{"id":1,"name":"Kit Gamer Celular (teclado RGB + mouse + hub)","category":"Setup Gamer","priceCents":5499,"url":"https://s.shopee.com.br/AKdEYaFMF4","tags":"teclado mouse hub celular rgb mobilador free fire","featured":1,"from":0,"img":"img-kit-gamer-celular.svg"},{"id":2,"name":"Teclado Gamer Semi-Mecânico RGB","category":"Setup Gamer","priceCents":4197,"url":"https://s.shopee.com.br/1D2FfqkEU","tags":"teclado mecanico rgb led pc computador","featured":0,"from":0,"img":"img-teclado-rgb.svg"},{"id":3,"name":"Suporte de Monitor 90cm Setup Gamer","category":"Setup Gamer","priceCents":5800,"url":"https://s.shopee.com.br/BWSRzuAsX","tags":"suporte monitor mesa prateleira elevador setup","featured":0,"from":0,"img":"img-suporte-monitor-90cm.svg"},{"id":4,"name":"Base Suporte Monitor Carvalho","category":"Setup Gamer","priceCents":5316,"url":"https://s.shopee.com.br/1gLGElEj0Y","tags":"base suporte monitor madeira carvalho mesa","featured":0,"from":0,"img":"img-base-monitor-carvalho.svg"},{"id":5,"name":"Mouse Gamer Sem Fio RGB Recarregável","category":"Setup Gamer","priceCents":1699,"url":"https://s.shopee.com.br/5LEYcYj2iD","tags":"mouse sem fio wireless rgb recarregavel pc","featured":1,"from":0,"img":"img-mouse-gamer-sem-fio.svg"},{"id":6,"name":"Mousepad RGB Grande 80x30cm","category":"Setup Gamer","priceCents":1956,"url":"https://s.shopee.com.br/8VBaOQeZiT","tags":"mousepad grande rgb led mesa deskpad","featured":1,"from":0,"img":"img-mousepad-rgb-80x30.svg"},{"id":7,"name":"Fita LED RGB 15m com Controle","category":"Setup Gamer","priceCents":2190,"url":"https://s.shopee.com.br/115ZSexmns","tags":"fita led rgb quarto iluminacao controle neon","featured":1,"from":0,"img":"img-fita-led-rgb-15m.svg"},{"id":8,"name":"Suporte Magnético 360° pra Celular","category":"Setup Gamer","priceCents":1988,"url":"https://s.shopee.com.br/8fV0alh3Ej","tags":"suporte magnetico celular carro mesa 360","featured":0,"from":0,"img":"img-suporte-magnetico-360.svg"},{"id":9,"name":"Gamepad Bluetooth pra Celular","category":"Setup Gamer","priceCents":5995,"url":"https://s.shopee.com.br/80FJnYjWrV","tags":"controle gamepad bluetooth celular joystick","featured":1,"from":0,"img":"img-gamepad-bluetooth.svg"},{"id":10,"name":"Ring Light com Tripé","category":"Setup Gamer","priceCents":7690,"url":"https://s.shopee.com.br/7Kzd0MpnPe","tags":"ring light tripe iluminacao video live foto","featured":0,"from":0,"img":"img-ring-light-tripe.svg"},{"id":11,"name":"Suporte de Parede pra Headset","category":"Setup Gamer","priceCents":1498,"url":"https://s.shopee.com.br/5VXypDr7VT","tags":"suporte parede headset fone organizacao","featured":0,"from":0,"img":"img-suporte-parede-headset.svg"},{"id":12,"name":"Cooler Gamer RGB pra Celular","category":"Setup Gamer","priceCents":2950,"url":"https://s.shopee.com.br/7pvtbWlkgg","tags":"cooler celular rgb resfriamento ventilador jogo","featured":0,"from":0,"img":"img-cooler-gamer-rgb.svg"},{"id":13,"name":"Kit Teclado + Mouse Gamer RGB","category":"Setup Gamer","priceCents":6899,"url":"https://s.shopee.com.br/5qApDrtNHe","tags":"kit teclado mouse rgb pc computador","featured":1,"from":0,"img":"img-kit-teclado-mouse-rgb.svg"},{"id":14,"name":"Capinha Gamer Retrô","category":"Setup Gamer","priceCents":2799,"url":"https://s.shopee.com.br/2qXDeNDBsU","tags":"capinha celular retro gameboy case","featured":1,"from":0,"img":"img-capinha-gamer-retro.svg"},{"id":15,"name":"Kit Gatilho + Luva Gamer","category":"Setup Gamer","priceCents":2497,"url":"https://s.shopee.com.br/80FJnt5u82","tags":"gatilho luva dedo celular free fire pubg","featured":0,"from":0,"img":"img-kit-gatilho-luva.svg"},{"id":16,"name":"Fone Bluetooth Gamer","category":"Setup Gamer","priceCents":4500,"url":"https://s.shopee.com.br/A00OBa2hMv","tags":"fone bluetooth sem fio ouvido gamer","featured":0,"from":0,"img":"img-fone-bluetooth-gamer.svg"},{"id":17,"name":"Luminária Solar 100 LED com Sensor","category":"Casa","priceCents":1999,"url":"https://s.shopee.com.br/5VXynp3mea","tags":"luminaria solar led sensor quintal parede luz","featured":0,"from":0,"img":"img-luminaria-solar.svg"},{"id":18,"name":"Prateleira Organizadora de Banheiro","category":"Casa","priceCents":1145,"url":"https://s.shopee.com.br/9KkhO3uUpZ","tags":"prateleira organizadora banheiro shampoo suporte","featured":0,"from":0,"img":"img-prateleira-banheiro.svg"},{"id":19,"name":"Sapateira 9 Andares","category":"Casa","priceCents":3999,"url":"https://s.shopee.com.br/1gLGFyk5sZ","tags":"sapateira organizador sapatos tenis prateleira","featured":0,"from":0,"img":"img-sapateira-9-andares.svg"},{"id":20,"name":"Fatiador 16 em 1 Inox","category":"Casa","priceCents":3299,"url":"https://s.shopee.com.br/1gLGFzjHFS","tags":"fatiador cortador legumes cozinha inox ralador","featured":0,"from":0,"img":"img-fatiador-16-em-1.svg"},{"id":21,"name":"Aspirador Portátil 3 em 1 USB","category":"Casa","priceCents":2199,"url":"https://s.shopee.com.br/4fyrpWXS79","tags":"aspirador portatil usb carro casa mini","featured":0,"from":0,"img":"img-aspirador-portatil.svg"},{"id":22,"name":"Mini Umidificador LED","category":"Casa","priceCents":1799,"url":"https://s.shopee.com.br/BWSTHJOGn","tags":"umidificador led aromatico quarto difusor","featured":0,"from":0,"img":"img-mini-umidificador-led.svg"},{"id":23,"name":"Kit Skincare Clareador Facial","category":"Beleza","priceCents":7990,"url":"https://s.shopee.com.br/8poQnEuSQ4","tags":"skincare clareador facial pele rosto kit","featured":1,"from":0,"img":"img-kit-skincare.svg"},{"id":24,"name":"Fonte Bebedouro Pet 2,5L USB","category":"Pet","priceCents":5790,"url":"https://s.shopee.com.br/4qII1uDCRL","tags":"fonte bebedouro pet gato cachorro agua usb","featured":1,"from":0,"img":"img-fonte-bebedouro-pet.svg"},{"id":25,"name":"Elástico Mini Band de Treino","category":"Fitness","priceCents":1298,"url":"https://s.shopee.com.br/4LM1R15uMN","tags":"elastico mini band treino academia exercicio faixa","featured":0,"from":0,"img":"img-elastico-mini-band.svg"},{"id":26,"name":"Mouse Gamer com Fio RGB","category":"Setup Gamer","priceCents":1949,"url":"https://s.shopee.com.br/1W1qBgv5HJ","tags":"mouse fio rgb led pc computador gamer","featured":0,"from":1,"img":"img-mouse-gamer-fio-rgb.svg"},{"id":27,"name":"Kit Mouse Gamer + Mousepad LED","category":"Setup Gamer","priceCents":1799,"url":"https://s.shopee.com.br/8KsAKJgn66","tags":"kit mouse mousepad led rgb setup","featured":0,"from":1,"img":"img-kit-mouse-mousepad-led.svg"},{"id":28,"name":"Ventoinha RGB 120mm","category":"Setup Gamer","priceCents":2498,"url":"https://s.shopee.com.br/60UFY4oKB1","tags":"ventoinha fan rgb 120mm gabinete pc cooler","featured":0,"from":0,"img":"img-ventoinha-rgb-120mm.svg"},{"id":29,"name":"Headset Gamer com Fio e Microfone","category":"Setup Gamer","priceCents":4649,"url":"https://s.shopee.com.br/9ARHJwRuls","tags":"headset fone microfone gamer pc fio","featured":0,"from":0,"img":"img-headset-gamer-fio.svg"},{"id":30,"name":"Headset Gamer RGB","category":"Setup Gamer","priceCents":6599,"url":"https://s.shopee.com.br/5Av8YcY11w","tags":"headset rgb fone gamer microfone led","featured":1,"from":0,"img":"img-headset-gamer-rgb.svg"},{"id":31,"name":"Suporte Porta Controle PS/Xbox","category":"Setup Gamer","priceCents":1985,"url":"https://s.shopee.com.br/7Kzd8dg4qy","tags":"suporte controle ps5 xbox organizacao setup","featured":1,"from":0,"img":"img-suporte-controle-ps-xbox.svg"},{"id":32,"name":"Suporte Controle + Grip","category":"Setup Gamer","priceCents":1099,"url":"https://s.shopee.com.br/BWSbVFlQg","tags":"suporte controle grip ps4 ps5 xbox","featured":0,"from":1,"img":"img-suporte-controle-grip.svg"},{"id":33,"name":"Webcam Full HD com Microfone","category":"Setup Gamer","priceCents":3124,"url":"https://s.shopee.com.br/gSjCSdS1J","tags":"webcam full hd camera microfone live pc","featured":0,"from":0,"img":"img-webcam-full-hd.svg"},{"id":34,"name":"Webcam Giratória 360 Full HD","category":"Setup Gamer","priceCents":3339,"url":"https://s.shopee.com.br/9KkhWQwW03","tags":"webcam 360 giratoria camera full hd live","featured":0,"from":0,"img":"img-webcam-giratoria-360.svg"},{"id":35,"name":"Microfone Condensador USB RGB","category":"Setup Gamer","priceCents":9177,"url":"https://s.shopee.com.br/A00OJgkEVf","tags":"microfone condensador usb rgb live podcast","featured":0,"from":0,"img":"img-microfone-condensador-rgb.svg"},{"id":36,"name":"Hub USB 3.0 4/7 Portas","category":"Setup Gamer","priceCents":1999,"url":"https://s.shopee.com.br/5Av8Ypt1cO","tags":"hub usb portas adaptador pc notebook","featured":0,"from":1,"img":"img-hub-usb-3.svg"},{"id":37,"name":"Leitor Cartão SD USB 3.0","category":"Setup Gamer","priceCents":2989,"url":"https://s.shopee.com.br/9fNXvArwho","tags":"leitor cartao sd micro sd usb adaptador","featured":0,"from":0,"img":"img-leitor-cartao-usb.svg"},{"id":38,"name":"Apoio Pulso Teclado + Mouse","category":"Setup Gamer","priceCents":2990,"url":"https://s.shopee.com.br/8poQvgtUhR","tags":"apoio pulso teclado mouse ergonomico descanso","featured":0,"from":0,"img":"img-apoio-pulso.svg"},{"id":39,"name":"Organizador Cabos Setup","category":"Setup Gamer","priceCents":1485,"url":"https://s.shopee.com.br/5VXyxc13Mo","tags":"organizador cabos fios setup mesa","featured":0,"from":1,"img":"img-organizador-cabos.svg"},{"id":40,"name":"Dispenser Ovos Geladeira","category":"Casa","priceCents":3295,"url":"https://s.shopee.com.br/3LTUNevE4H","tags":"dispenser ovos geladeira organizador cozinha","featured":0,"from":0,"img":"img-dispenser-ovos.svg"},{"id":41,"name":"Kit 5 Suporte Vassoura","category":"Casa","priceCents":1550,"url":"https://s.shopee.com.br/7AgCwjX5uT","tags":"suporte vassoura parede organizador kit","featured":0,"from":0,"img":"img-kit-suporte-vassoura.svg"},{"id":42,"name":"Escova Elétrica Limpeza","category":"Casa","priceCents":6559,"url":"https://s.shopee.com.br/9KkhWkshMP","tags":"escova eletrica limpeza banheiro cozinha","featured":1,"from":0,"img":"img-escova-eletrica-limpeza.svg"},{"id":43,"name":"Colmeia Organizadora Gaveta","category":"Casa","priceCents":1090,"url":"https://s.shopee.com.br/7pvtkev2vl","tags":"colmeia organizadora gaveta roupas intimas","featured":0,"from":1,"img":"img-colmeia-organizadora.svg"},{"id":44,"name":"Kit 6 Forma Silicone Air Fryer","category":"Casa","priceCents":1249,"url":"https://s.shopee.com.br/AUweuyYh8q","tags":"forma silicone air fryer kit cozinha","featured":0,"from":1,"img":"img-forma-silicone-air-fryer.svg"},{"id":45,"name":"Kit Utensílios Silicone + Bambu","category":"Casa","priceCents":3498,"url":"https://s.shopee.com.br/50biMv1Z1G","tags":"utensilios cozinha silicone bambu kit colher","featured":0,"from":0,"img":"img-kit-utensilios-silicone.svg"},{"id":46,"name":"Porta Papel Higiênico Chão","category":"Casa","priceCents":2499,"url":"https://s.shopee.com.br/4VfRmbJO7J","tags":"porta papel higienico banheiro chao suporte","featured":0,"from":0,"img":"img-porta-papel-higienico.svg"},{"id":47,"name":"Cesto Roupa Dobrável","category":"Casa","priceCents":1399,"url":"https://s.shopee.com.br/1BOzoXCnKs","tags":"cesto roupa dobravel lavanderia organizador","featured":0,"from":1,"img":"img-cesto-roupa-dobravel.svg"},{"id":48,"name":"Luminária Barra LED Sensor","category":"Casa","priceCents":1590,"url":"https://s.shopee.com.br/1gLGOs3ZY0","tags":"luminaria barra led sensor movimento luz","featured":0,"from":1,"img":"img-luminaria-barra-led-sensor.svg"},{"id":49,"name":"Barra LED Sensor 3 Cores","category":"Casa","priceCents":2199,"url":"https://s.shopee.com.br/1W1qCb7nYF","tags":"barra led sensor 3 cores luz recarregavel","featured":0,"from":1,"img":"img-barra-led-sensor-3cores.svg"},{"id":50,"name":"Óleo Rosa Mosqueta","category":"Beleza","priceCents":1190,"url":"https://s.shopee.com.br/3qPkyutE6Z","tags":"oleo rosa mosqueta pele rosto skincare","featured":0,"from":0,"img":"img-oleo-rosa-mosqueta.svg"},{"id":51,"name":"Sérum Facial Principia","category":"Beleza","priceCents":3488,"url":"https://s.shopee.com.br/2qXDn6f2U4","tags":"serum facial principia pele skincare rosto","featured":1,"from":0,"img":"img-serum-facial-principia.svg"},{"id":52,"name":"Reparador Óleo Argan","category":"Beleza","priceCents":2290,"url":"https://s.shopee.com.br/1gLGPV0scI","tags":"reparador oleo argan cabelo pontas","featured":0,"from":0,"img":"img-reparador-oleo-argan.svg"},{"id":53,"name":"Kit Maquiagem Completa","category":"Beleza","priceCents":7990,"url":"https://s.shopee.com.br/4qIIApEXv1","tags":"kit maquiagem completa maleta make","featured":1,"from":0,"img":"img-kit-maquiagem-completa.svg"},{"id":54,"name":"Kit 3 Cutelaria Inox","category":"Beleza","priceCents":1890,"url":"https://s.shopee.com.br/8VBaXaMBKQ","tags":"kit cutelaria inox manicure unha alicate","featured":0,"from":0,"img":"img-kit-cutelaria-inox.svg"},{"id":55,"name":"Kit Esmalte Gel","category":"Beleza","priceCents":1779,"url":"https://s.shopee.com.br/7VJ3Llpz0N","tags":"kit esmalte gel unha manicure","featured":0,"from":1,"img":"img-kit-esmalte-gel.svg"},{"id":56,"name":"Body Splash Salon Line","category":"Beleza","priceCents":3672,"url":"https://s.shopee.com.br/3BA4CJXYTH","tags":"body splash salon line perfume corporal","featured":0,"from":0,"img":"img-body-splash-salon-line.svg"},{"id":57,"name":"Espelho Maquiagem LED","category":"Beleza","priceCents":2880,"url":"https://s.shopee.com.br/9ARHLQM1vW","tags":"espelho maquiagem led luz make","featured":0,"from":0,"img":"img-espelho-maquiagem-led.svg"},{"id":58,"name":"Máquina Cortar Cabelo","category":"Beleza","priceCents":1699,"url":"https://s.shopee.com.br/5LEYlraDGY","tags":"maquina cortar cabelo eletrica barbeiro","featured":0,"from":1,"img":"img-maquina-cortar-cabelo.svg"},{"id":59,"name":"Bola Interativa Cauda Gato","category":"Pet","priceCents":1399,"url":"https://s.shopee.com.br/1D2QcBa3f","tags":"bola interativa gato brinquedo cauda pet","featured":0,"from":1,"img":"img-bola-interativa-gato.svg"},{"id":60,"name":"Túnel Gato Dobrável","category":"Pet","priceCents":1990,"url":"https://s.shopee.com.br/2qXDnsq2Ev","tags":"tunel gato dobravel brinquedo pet","featured":0,"from":0,"img":"img-tunel-gato-dobravel.svg"},{"id":61,"name":"Luva Removedora Pelos","category":"Pet","priceCents":1181,"url":"https://s.shopee.com.br/4LM1agrueQ","tags":"luva removedora pelos pet gato cachorro","featured":0,"from":1,"img":"img-luva-removedora-pelos.svg"},{"id":62,"name":"Comedouro Automático Gravidade","category":"Pet","priceCents":2291,"url":"https://s.shopee.com.br/5qApNVKX58","tags":"comedouro automatico gravidade pet racao agua","featured":0,"from":1,"img":"img-comedouro-automatico.svg"},{"id":63,"name":"Caminha Pet","category":"Pet","priceCents":2099,"url":"https://s.shopee.com.br/W9J10Vwau","tags":"caminha pet cachorro gato cama conforto","featured":1,"from":0,"img":"img-caminha-pet.svg"},{"id":64,"name":"Kit Cata-Caca","category":"Pet","priceCents":999,"url":"https://s.shopee.com.br/5Av8ZbrEcO","tags":"kit cata caca pet saquinho higiene passeio","featured":0,"from":1,"img":"img-kit-cata-caca.svg"},{"id":65,"name":"Arranhador Adesivo","category":"Pet","priceCents":1590,"url":"https://s.shopee.com.br/8poQx3lttG","tags":"arranhador adesivo gato sofa protecao","featured":0,"from":1,"img":"img-arranhador-adesivo.svg"},{"id":66,"name":"Peitoral + Guia","category":"Pet","priceCents":1467,"url":"https://s.shopee.com.br/1gLGPw7i2J","tags":"peitoral guia cachorro passeio coleira pet","featured":0,"from":1,"img":"img-peitoral-guia-pet.svg"},{"id":67,"name":"Caixa Areia Gato","category":"Pet","priceCents":1591,"url":"https://s.shopee.com.br/2BHX086Nu5","tags":"caixa areia gato banheiro pet","featured":0,"from":1,"img":"img-caixa-areia-gato.svg"},{"id":68,"name":"Par Halter 5kg","category":"Fitness","priceCents":7900,"url":"https://s.shopee.com.br/BWSdETjoV","tags":"par halter 5kg academia treino peso","featured":1,"from":0,"img":"img-par-halter-5kg.svg"},{"id":69,"name":"Faixa Elástica Treino","category":"Fitness","priceCents":1099,"url":"https://s.shopee.com.br/3LTUOIsKtb","tags":"faixa elastica treino corda pular academia","featured":0,"from":1,"img":"img-faixa-elastica-treino.svg"},{"id":70,"name":"Colchonete EVA Yoga","category":"Fitness","priceCents":2190,"url":"https://s.shopee.com.br/8poQxCiKlP","tags":"colchonete eva yoga tapete treino exercicio","featured":0,"from":0,"img":"img-colchonete-eva-yoga.svg"},{"id":71,"name":"Coqueteleira 700ml","category":"Fitness","priceCents":1684,"url":"https://s.shopee.com.br/6L75ye8dsg","tags":"coqueteleira 700ml shake academia garrafa","featured":0,"from":0,"img":"img-coqueteleira-700ml.svg"},{"id":72,"name":"Luva Academia","category":"Fitness","priceCents":1149,"url":"https://s.shopee.com.br/3LTUOLDSUJ","tags":"luva academia treino musculacao mao","featured":0,"from":0,"img":"img-luva-academia.svg"},{"id":73,"name":"Roda Abdominal","category":"Fitness","priceCents":2680,"url":"https://s.shopee.com.br/50biOFY5nE","tags":"roda abdominal exercicio core treino","featured":0,"from":1,"img":"img-roda-abdominal.svg"}];
+const LH_NS='loot-hunt-eduardo-x7k2p9';
+const LH_CODE_HASH='0a4e3e70597a358b9447fa8a647aadf5b76dde95c8e4ab02e5f8cee6caa1cd28';
+const $=id=>document.getElementById(id);
+const money=c=>'R$ '+(c/100).toFixed(2).replace('.',',');
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function dayKey(offset){
+  const d=new Date(Date.now()-(offset||0)*86400000);
+  try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+  catch(e){return d.toISOString().slice(0,10)}
+}
+function dayLabel(key){
+  const p=key.split('-');return p[2]+'/'+p[1]+'/'+p[0];
+}
+const CATS=[
+  {id:'todos',name:'Todos os achados',cat:null},
+  {id:'gamer',name:'Setup Gamer',cat:'Setup Gamer'},
+  {id:'casa',name:'Casa',cat:'Casa'},
+  {id:'beleza',name:'Beleza',cat:'Beleza'},
+  {id:'pet',name:'Pet',cat:'Pet'},
+  {id:'fitness',name:'Fitness',cat:'Fitness'}
+];
+let values={};
+try{const c=JSON.parse(localStorage.getItem('lh_metricas_cache')||'null');if(c&&c.values){values=c.values;window._cacheTs=c.ts}}catch(e){}
+
+async function sha256(txt){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function tryEnter(){
+  const pin=$('pin').value.trim();
+  if(!pin)return;
+  const h=await sha256(pin);
+  if(h===LH_CODE_HASH){
+    try{sessionStorage.setItem('lh_metricas_ok','1')}catch(e){}
+    $('gate').style.display='none';$('panel').hidden=false;start();
+  }else{$('gateErr').textContent='Código errado. Tenta de novo.';$('pin').value=''}
+}
+$('gateBtn').onclick=tryEnter;
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryEnter()});
+
+function fmt(v){return v==null?'…':Number(v).toLocaleString('pt-BR')}
+function render(){
+  const hoje=dayKey(0);
+  $('vVisitas').textContent=fmt(values['visitas']);
+  $('vCliques').textContent=fmt(values['cliques-total']);
+  $('vVitrine').textContent=fmt(values['cliques-vitrine']);
+  $('vVisitasHoje').textContent=values['visitas-dia-'+hoje]!=null?fmt(values['visitas-dia-'+hoje])+' hoje':'';
+  $('vCliquesHoje').textContent=values['cliques-dia-'+hoje]!=null?fmt(values['cliques-dia-'+hoje])+' hoje':'';
+  const v=values['visitas'],c=values['cliques-total'];
+  $('vConv').textContent=(v&&c!=null)?Math.round(c/v*100)+'%':'…';
+  $('daysBody').innerHTML=[0,1,2,3,4,5,6].map(o=>{
+    const k=dayKey(o);
+    return '<tr><td>'+dayLabel(k)+(o===0?' <span class="mut">(hoje)</span>':'')+'</td><td class="n">'+fmt(values['visitas-dia-'+k])+'</td><td class="n">'+fmt(values['cliques-dia-'+k])+'</td></tr>';
+  }).join('');
+  $('catsBody').innerHTML=CATS.map(cat=>{
+    const cliques=cat.cat?values['clique-categoria-'+slug(cat.cat)]:null;
+    return '<tr><td>'+cat.name+'</td><td class="n">'+fmt(values['categoria-'+cat.id])+'</td><td class="n">'+(cat.cat?fmt(cliques):'—')+'</td></tr>';
+  }).join('');
+  const ranked=PRODUCTS.map(p=>({p:p,n:values['clique-produto-'+p.id]}))
+    .filter(x=>x.n!=null).sort((a,b)=>b.n-a.n);
+  const comClique=ranked.filter(x=>x.n>0);
+  $('prodBody').innerHTML=comClique.length?comClique.map(x=>
+    '<tr><td>'+x.p.name+'</td><td class="mut">'+x.p.category+'</td><td class="n">'+money(x.p.priceCents)+'</td><td class="n">'+fmt(x.n)+'</td></tr>').join('')
+    :'<tr><td colspan="4" class="mut">Nenhum clique em produto ainda — ou ainda carregando.</td></tr>';
+  const loaded=ranked.length;
+  $('prodStatus').textContent=loaded<PRODUCTS.length
+    ?'Carregando produtos… '+loaded+' de '+PRODUCTS.length+' (o contador gratuito limita a velocidade de leitura)'
+    :PRODUCTS.length+' produtos conferidos · '+(PRODUCTS.length-comClique.length)+' ainda sem clique.';
+}
+function renderLocal(){
+  let log=[];try{log=JSON.parse(localStorage.getItem('lh_click_log')||'[]')}catch(e){}
+  if(!log.length){$('localLog').innerHTML='<p class="empty">Nenhum clique registrado neste aparelho ainda.</p>';return}
+  $('localLog').innerHTML='<table><thead><tr><th>Quando</th><th>Produto</th><th>Origem</th><th class="n">Preço</th></tr></thead><tbody>'+
+    log.slice(0,30).map(e=>{
+      const d=new Date(e.t);
+      const quando=d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      return '<tr><td class="mut">'+quando+'</td><td>'+e.name+'<div class="mut">'+e.category+'</div></td><td class="mut">'+e.origem+'</td><td class="n">'+(e.priceCents?money(e.priceCents):'—')+'</td></tr>';
+    }).join('')+'</tbody></table>';
+}
+async function getVal(key){
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const r=await fetch('https://abacus.jasoncameron.dev/get/'+LH_NS+'/'+key,{cache:'no-store'});
+      if(r.status===404)return 0;
+      if(r.status===429){await new Promise(res=>setTimeout(res,11000));continue}
+      if(!r.ok)return null;
+      const j=await r.json();
+      return typeof j.value==='number'?j.value:null;
+    }catch(e){return null}
+  }
+  return null;
+}
+let loading=false;
+async function loadAll(){
+  if(loading)return;loading=true;
+  const hoje=dayKey(0);
+  const keys=['visitas','cliques-total','cliques-vitrine','visitas-dia-'+hoje,'cliques-dia-'+hoje];
+  CATS.forEach(cat=>{keys.push('categoria-'+cat.id);if(cat.cat)keys.push('clique-categoria-'+slug(cat.cat))});
+  for(let o=1;o<7;o++){const k=dayKey(o);keys.push('visitas-dia-'+k,'cliques-dia-'+k)}
+  PRODUCTS.forEach(p=>keys.push('clique-produto-'+p.id));
+  const bar=$('loadBar');bar.style.display='block';
+  const CHUNK=24;let done=0;
+  for(let i=0;i<keys.length;i+=CHUNK){
+    const slice=keys.slice(i,i+CHUNK);
+    await Promise.all(slice.map(async k=>{const v=await getVal(k);if(v!=null)values[k]=v}));
+    done+=slice.length;
+    bar.querySelector('i').style.width=Math.round(done/keys.length*100)+'%';
+    $('loadTxt').textContent='Atualizando… '+done+' de '+keys.length+' contadores';
+    render();
+    if(i+CHUNK<keys.length)await new Promise(res=>setTimeout(res,10200));
+  }
+  bar.style.display='none';$('loadTxt').textContent='';
+  const ts=Date.now();
+  try{localStorage.setItem('lh_metricas_cache',JSON.stringify({ts:ts,values:values}))}catch(e){}
+  $('updatedAt').textContent='Atualizado às '+new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
+  loading=false;render();
+}
+function start(){
+  if(window._cacheTs)$('updatedAt').textContent='Mostrando última leitura de '+new Date(window._cacheTs).toLocaleString('pt-BR')+' enquanto atualiza.';
+  render();renderLocal();loadAll();
+}
+$('refreshBtn').onclick=loadAll;
+$('csvBtn').onclick=()=>{
+  const lines=['produto;categoria;preco_exibido;cliques'];
+  PRODUCTS.map(p=>({p:p,n:values['clique-produto-'+p.id]||0})).sort((a,b)=>b.n-a.n)
+    .forEach(x=>lines.push('"'+x.p.name.replace(/"/g,'""')+'";'+x.p.category+';'+(x.p.priceCents/100).toFixed(2).replace('.',',')+';'+x.n));
+  lines.push('','visitas;'+(values['visitas']||0),'cliques_shopee;'+(values['cliques-total']||0),'cliques_vitrine;'+(values['cliques-vitrine']||0));
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='loot-hunt-metricas.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+try{
+  if(sessionStorage.getItem('lh_metricas_ok')==='1'){
+    $('gate').style.display='none';$('panel').hidden=false;start();
+  }
+}catch(e){}
+</script>
+</body>
+</html>

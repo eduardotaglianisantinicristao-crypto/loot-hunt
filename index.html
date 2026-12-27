@@ -241,6 +241,7 @@ function renderCats(){
   }).join('');
 }
 function setTheme(id,scroll){
+  if(scroll!==false&&typeof trackCategory==='function')trackCategory(id);
   theme=id;localStorage.setItem('lh_theme',id);
   document.documentElement.dataset.theme=id;
   const c=catOf(id);
@@ -340,10 +341,10 @@ function renderQueue(){
   <div class="row2"><button class="btn-sec" onclick="qi++;renderQueue()">Pular este item</button><button class="btn-sec" onclick="endQueue()">Sair da fila</button></div>
   <p class="note">Abre, adiciona ao carrinho lá e volta pra cá: o próximo já vai estar na tela.</p>`;
 }
-function queueNext(){const p=queue[qi];if(p)window.open(p.url,'_blank','noopener');qi++;renderQueue()}
+function queueNext(){const p=queue[qi];if(p){if(typeof trackShopee==='function')trackShopee(p,'fila');window.open(p.url,'_blank','noopener')}qi++;renderQueue()}
 function openAll(){
   const items=bagProducts();if(!items.length)return;
-  items.forEach((p,i)=>{setTimeout(()=>window.open(p.url,'_blank','noopener'),i*350)});
+  items.forEach((p,i)=>{setTimeout(()=>{if(typeof trackShopee==='function')trackShopee(p,'abrir-todos');window.open(p.url,'_blank','noopener')},i*350)});
   toast('Abrindo na Shopee… 🧡');
 }
 function copyList(){
@@ -361,6 +362,42 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBag()});
 const hash=location.hash.replace('#','');
 if(CATS.some(c=>c.id===hash))theme=hash;
 setTheme(theme,false);renderBag();
+</script>
+<script>
+/* Métricas LOOT HUNT (27/12/2026) — contadores gratuitos Abacus, sem cadastro.
+   Registra visita e clique de saída pra Shopee (total/produto/categoria/dia).
+   Clique registrado NÃO é compra: compra/comissão só na central de afiliados.
+   Painel do dono: metricas.html (não linkado na navegação pública). */
+const LH_NS='loot-hunt-eduardo-x7k2p9';
+function lhDay(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+function lhSlug(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function lhHit(key){try{fetch('https://abacus.jasoncameron.dev/hit/'+LH_NS+'/'+key,{keepalive:true,cache:'no-store'}).catch(function(){})}catch(e){}}
+function lhLog(entry){try{const log=JSON.parse(localStorage.getItem('lh_click_log')||'[]');log.unshift(entry);localStorage.setItem('lh_click_log',JSON.stringify(log.slice(0,200)))}catch(e){}}
+function trackShopee(p,origem){
+  const dia=lhDay();
+  lhHit('cliques-total');
+  lhHit('clique-produto-'+p.id);
+  lhHit('clique-categoria-'+lhSlug(p.category));
+  lhHit('cliques-dia-'+dia);
+  lhLog({t:new Date().toISOString(),id:p.id,name:p.name,category:p.category,priceCents:p.priceCents,origem:origem||'card'});
+}
+function trackCategory(id){lhHit('categoria-'+id)}
+document.addEventListener('click',function(e){
+  const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+  if(!a)return;
+  const href=a.getAttribute('href')||'';
+  if(href.indexOf('collshp.com')>-1){lhHit('cliques-vitrine');lhLog({t:new Date().toISOString(),id:0,name:'Vitrine Shopee',category:'Vitrine',priceCents:0,origem:'vitrine'});return}
+  const p=PRODUCTS.find(function(x){return x.url===href});
+  if(p)trackShopee(p,a.classList.contains('open')?'sacola':'card');
+},true);
+(function(){
+  try{
+    if(sessionStorage.getItem('lh_visit_counted'))return;
+    sessionStorage.setItem('lh_visit_counted','1');
+  }catch(e){}
+  lhHit('visitas');
+  lhHit('visitas-dia-'+lhDay());
+})();
 </script>
 </body>
 </html>
