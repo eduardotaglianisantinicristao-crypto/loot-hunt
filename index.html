@@ -564,6 +564,16 @@ document.addEventListener('click',function(e){
       localStorage.setItem('lh_device_last_day',dia);
       lhHit('visitas-unicas-dia-'+dia);
     }
+    /* Entradas deste aparelho: conta quantas vezes ESTE visitante já entrou.
+       Ao chegar em N entradas, avisa o contador 'entradas-aparelho-N' uma vez.
+       Assim o painel sabe quantos aparelhos chegaram a 2, 5, 20... entradas
+       e consegue dizer "20 das 80 entradas foram do mesmo aparelho".
+       A contagem por aparelho começou em 27/12/2026. */
+    if(novaSessao){
+      const n=(parseInt(localStorage.getItem('lh_device_sessions')||'0',10)||0)+1;
+      localStorage.setItem('lh_device_sessions',String(n));
+      if(n<=100)lhHit('entradas-aparelho-'+n);
+    }
   }catch(e){}
 })();
 </script>

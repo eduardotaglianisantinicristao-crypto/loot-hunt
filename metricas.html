@@ -19,7 +19,7 @@ header{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
 h2{font-size:17px;font-weight:900;margin:28px 0 4px}
 .h2sub{color:var(--muted);font-size:12.5px;margin-bottom:10px;line-height:1.5}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:700px){.cards{grid-template-columns:repeat(5,1fr)}.cards.duo{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.cards.duo{grid-template-columns:repeat(2,1fr)}}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px}
 .card.hero{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
 .card .lb{color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -80,7 +80,7 @@ a{color:var(--accent)}
 <div class="wrap" id="panel" hidden>
 <header><span class="logo">LOOT <b>HUNT</b></span><span class="mut">· métricas do dono</span></header>
 <p class="sub">Visitas e cliques de saída pra Shopee, contados desde <b>27/12/2026</b> (dia em que o rastreio entrou no ar — antes disso não há contagem; os testes do próprio dono entram na conta). <span id="updatedAt"></span></p>
-<p class="sub"><b>Visitas únicas</b> = aparelhos diferentes (o mesmo celular entrando 10 vezes conta 1). <b>Visitas totais</b> = cada entrada conta, mesmo sendo o mesmo aparelho. Limite honesto: limpar o navegador, usar modo anônimo ou trocar de aparelho conta como visitante novo.</p>
+<p class="sub"><b>Visitas únicas</b> = aparelhos diferentes (o mesmo celular entrando 10 vezes conta 1). <b>Visitas totais</b> = cada entrada conta, mesmo sendo o mesmo aparelho. <b>Entradas por visitante</b> mostra a relação: exemplo, 80 entradas totais com um aparelho entrando 20 vezes = 20 das 80 foram da mesma pessoa voltando. Limite honesto: limpar o navegador, usar modo anônimo ou trocar de aparelho conta como visitante novo.</p>
 <div class="row">
   <button class="btn" id="refreshBtn">🔄 Atualizar números</button>
   <button class="btn" id="csvBtn">📋 Exportar CSV</button>
@@ -118,13 +118,16 @@ a{color:var(--accent)}
   <div class="card"><div class="lb">Visitas únicas</div><div class="vl" id="vUnicas">…</div><div class="dt">aparelhos diferentes</div></div>
   <div class="card"><div class="lb">Visitas totais</div><div class="vl" id="vVisitas">…</div><div class="dt">cada entrada, 1 por sessão</div></div>
   <div class="card"><div class="lb">Cliques pra Shopee</div><div class="vl" id="vCliques">…</div><div class="dt">card, sacola, fila e abrir todos</div></div>
+  <div class="card"><div class="lb">Entradas por visitante</div><div class="vl" id="vMedia">…</div><div class="dt">totais ÷ únicas, em média</div></div>
   <div class="card"><div class="lb">Clique por visita</div><div class="vl" id="vConv">…</div><div class="dt">cliques ÷ visitas totais</div></div>
   <div class="card"><div class="lb">Cliques na vitrine</div><div class="vl" id="vVitrine">…</div><div class="dt">link da vitrine Shopee</div></div>
 </div>
 
+<div class="note" id="leituraVisitante" style="margin-top:12px">Lendo a relação entre visitantes e entradas…</div>
+
 <h2>Últimos 7 dias</h2>
 <p class="h2sub">Dia a dia, do mais recente pro mais antigo. Dia anterior a 27/12/2026 aparece como “antes do rastreio” — não é zero de audiência, é dia sem contador.</p>
-<div class="scrollx"><table><thead><tr><th>Dia</th><th class="n">Únicas</th><th class="n">Totais</th><th class="n">Cliques Shopee</th><th class="n">Clique/visita</th></tr></thead><tbody id="daysBody"></tbody></table></div>
+<div class="scrollx"><table><thead><tr><th>Dia</th><th class="n">Únicas</th><th class="n">Totais</th><th class="n">Entradas/visitante</th><th class="n">Cliques Shopee</th><th class="n">Clique/visita</th></tr></thead><tbody id="daysBody"></tbody></table></div>
 
 <h2>Por categoria</h2>
 <p class="h2sub">Aberturas = vezes que a categoria foi aberta no site. Cliques = saídas pra Shopee em produtos daquela categoria.</p>
@@ -213,10 +216,16 @@ $('gateBtn').onclick=tryEnter;
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryEnter()});
 
 function fmt(v){return v==null?'…':Number(v).toLocaleString('pt-BR')}
-function convTxt(visitas,cliques){
+function mediaTxt(totais,unicas){
+  if(totais==null||unicas==null||!unicas)return null;
+  return (totais/unicas).toFixed(1).replace('.',',');
+}
+function convTxt(visitas,cliques,unicas){
   if(visitas==null||cliques==null)return '';
   if(!visitas)return 'sem visita registrada ainda';
-  return '<b>'+Math.round(cliques/visitas*100)+'%</b> das visitas totais clicaram pra Shopee';
+  const m=mediaTxt(visitas,unicas);
+  return '<b>'+Math.round(cliques/visitas*100)+'%</b> das visitas totais clicaram pra Shopee'
+    +(m?' · cada visitante entrou <b>'+m+'x</b> em média':'');
 }
 function dayCell(key,prefix){
   if(key<TRACKING_START)return '<span class="mut">antes do rastreio</span>';
@@ -230,26 +239,45 @@ function render(){
   $('hojeUnicas').textContent=fmt(values['visitas-unicas-dia-'+hoje]);
   $('hojeVisitas').textContent=fmt(values['visitas-dia-'+hoje]);
   $('hojeCliques').textContent=fmt(values['cliques-dia-'+hoje]);
-  $('hojeConv').innerHTML=convTxt(values['visitas-dia-'+hoje],values['cliques-dia-'+hoje]);
+  $('hojeConv').innerHTML=convTxt(values['visitas-dia-'+hoje],values['cliques-dia-'+hoje],values['visitas-unicas-dia-'+hoje]);
   $('ontemUnicas').innerHTML=ontem<TRACKING_START?'—':fmt(values['visitas-unicas-dia-'+ontem]);
   $('ontemVisitas').innerHTML=ontem<TRACKING_START?'—':fmt(values['visitas-dia-'+ontem]);
   $('ontemCliques').innerHTML=ontem<TRACKING_START?'—':fmt(values['cliques-dia-'+ontem]);
   $('ontemConv').innerHTML=ontem<TRACKING_START
     ?'o rastreio começou em 27/12/2026; este dia não foi contado'
-    :convTxt(values['visitas-dia-'+ontem],values['cliques-dia-'+ontem]);
+    :convTxt(values['visitas-dia-'+ontem],values['cliques-dia-'+ontem],values['visitas-unicas-dia-'+ontem]);
   $('vUnicas').textContent=fmt(values['visitas-unicas']);
   $('vVisitas').textContent=fmt(values['visitas']);
   $('vCliques').textContent=fmt(values['cliques-total']);
   $('vVitrine').textContent=fmt(values['cliques-vitrine']);
-  const v=values['visitas'],c=values['cliques-total'];
+  const v=values['visitas'],c=values['cliques-total'],u=values['visitas-unicas'];
   $('vConv').textContent=(v&&c!=null)?Math.round(c/v*100)+'%':'…';
+  const med=mediaTxt(v,u);
+  $('vMedia').textContent=med?med+'x':'…';
+  let maxN=0;for(let n=1;n<=100;n++){if((values['entradas-aparelho-'+n]||0)>0)maxN=n}
+  const lv=$('leituraVisitante');
+  if(v==null||u==null){lv.innerHTML='Lendo a relação entre visitantes e entradas…'}
+  else if(!u){lv.innerHTML='<b>Como ler:</b> ainda nenhum visitante único registrado. Quando alguém entrar, aqui aparece quantas das entradas totais foram da mesma pessoa voltando.'}
+  else{
+    let txt='<b>Como ler:</b> '+fmt(v)+' entradas totais vindas de '+fmt(u)+' visitante(s) único(s) — em média, cada visitante entrou <b>'+med+'x</b>.';
+    if(maxN>=2){
+      const share=v?Math.round(maxN/v*100):0;
+      txt+=' O aparelho que mais voltou já entrou <b>'+maxN+' vezes</b>: ou seja, <b>'+maxN+' das '+fmt(v)+' entradas ('+share+'%) foram de uma única pessoa</b>.';
+    }else if(maxN===1){
+      txt+=' Por enquanto nenhum aparelho voltou uma segunda vez.';
+    }
+    txt+=' <span class="mut">A contagem de entradas por aparelho começou em 27/12/2026; entradas anteriores a isso entram no total, mas não no contador por aparelho.</span>';
+    lv.innerHTML=txt;
+  }
   const maxDay=Math.max(1,...[0,1,2,3,4,5,6].map(o=>values['visitas-dia-'+dayKey(o)]||0));
   $('daysBody').innerHTML=[0,1,2,3,4,5,6].map(o=>{
     const k=dayKey(o),dp=dayParts(k);
     const vis=values['visitas-dia-'+k],cli=values['cliques-dia-'+k];
     const conv=(k<TRACKING_START||vis==null||cli==null||!vis)?'<span class="mut">—</span>':Math.round(cli/vis*100)+'%';
+    const medDia=mediaTxt(vis,values['visitas-unicas-dia-'+k]);
+    const medCell=(k<TRACKING_START||!medDia)?'<span class="mut">—</span>':medDia+'x';
     const bar=(k>=TRACKING_START&&vis)?'<div class="mini"><i style="width:'+Math.max(4,Math.round(vis/maxDay*100))+'%"></i></div>':'';
-    return '<tr'+(o===0?' class="hoje"':'')+'><td>'+dp.label+' <span class="mut">'+dp.week+(o===0?' · hoje':o===1?' · ontem':'')+'</span>'+bar+'</td><td class="n">'+dayCell(k,'visitas-unicas-dia-')+'</td><td class="n">'+dayCell(k,'visitas-dia-')+'</td><td class="n">'+dayCell(k,'cliques-dia-')+'</td><td class="n">'+conv+'</td></tr>';
+    return '<tr'+(o===0?' class="hoje"':'')+'><td>'+dp.label+' <span class="mut">'+dp.week+(o===0?' · hoje':o===1?' · ontem':'')+'</span>'+bar+'</td><td class="n">'+dayCell(k,'visitas-unicas-dia-')+'</td><td class="n">'+dayCell(k,'visitas-dia-')+'</td><td class="n">'+medCell+'</td><td class="n">'+dayCell(k,'cliques-dia-')+'</td><td class="n">'+conv+'</td></tr>';
   }).join('');
   const catRows=CATS.map(cat=>({
     cat:cat,
@@ -305,6 +333,7 @@ async function loadAll(){
   const priority=['visitas','visitas-unicas','cliques-total','cliques-vitrine'];
   for(let o=0;o<7;o++){const k=dayKey(o);priority.push('visitas-unicas-dia-'+k,'visitas-dia-'+k,'cliques-dia-'+k)}
   const rest=[];
+  for(let n=1;n<=100;n++)rest.push('entradas-aparelho-'+n);
   CATS.forEach(cat=>{if(cat.id)rest.push('categoria-'+cat.id);if(cat.cat)rest.push('clique-categoria-'+slug(cat.cat))});
   PRODUCTS.forEach(p=>rest.push('clique-produto-'+p.id));
   const keys=priority.concat(rest);
@@ -334,10 +363,10 @@ function start(){
 $('refreshBtn').onclick=loadAll;
 $('csvBtn').onclick=()=>{
   const lines=['LOOT HUNT — métricas (rastreio desde 27/12/2026)',''];
-  lines.push('dia;visitas_unicas;visitas_totais;cliques_shopee');
+  lines.push('dia;visitas_unicas;visitas_totais;entradas_por_visitante;cliques_shopee');
   for(let o=6;o>=0;o--){
     const k=dayKey(o);
-    lines.push(k+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-unicas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(values['cliques-dia-'+k]||0)));
+    lines.push(k+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-unicas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(mediaTxt(values['visitas-dia-'+k],values['visitas-unicas-dia-'+k])||''))+';'+(k<TRACKING_START?'antes do rastreio':(values['cliques-dia-'+k]||0)));
   }
   lines.push('','categoria;aberturas;cliques_shopee');
   CATS.forEach(cat=>{
@@ -346,7 +375,7 @@ $('csvBtn').onclick=()=>{
   lines.push('','produto;categoria;preco_exibido;cliques');
   PRODUCTS.map(p=>({p:p,n:values['clique-produto-'+p.id]||0})).sort((a,b)=>b.n-a.n)
     .forEach(x=>lines.push('"'+x.p.name.replace(/"/g,'""')+'";'+x.p.category+';'+(x.p.priceCents/100).toFixed(2).replace('.',',')+';'+x.n));
-  lines.push('','visitas_unicas_total;'+(values['visitas-unicas']||0),'visitas_totais;'+(values['visitas']||0),'cliques_shopee_total;'+(values['cliques-total']||0),'cliques_vitrine;'+(values['cliques-vitrine']||0));
+  lines.push('','visitas_unicas_total;'+(values['visitas-unicas']||0),'visitas_totais;'+(values['visitas']||0),'entradas_por_visitante_media;'+(mediaTxt(values['visitas'],values['visitas-unicas'])||''),'cliques_shopee_total;'+(values['cliques-total']||0),'cliques_vitrine;'+(values['cliques-vitrine']||0));
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='loot-hunt-metricas.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
