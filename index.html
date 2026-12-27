@@ -536,12 +536,35 @@ document.addEventListener('click',function(e){
   if(p)trackShopee(p,a.classList.contains('open')?'sacola':'card');
 },true);
 (function(){
+  /* Visitas totais: cada entrada/sessão conta 1 (contadores originais, mantidos).
+     Visitas únicas: aparelho diferente conta 1 — ID anônimo aleatório guardado
+     só neste navegador (localStorage), sem nenhum dado pessoal.
+     'visitas-unicas' = aparelhos diferentes desde o início;
+     'visitas-unicas-dia-<data>' = aparelhos diferentes naquele dia.
+     Limite honesto: limpar o navegador, usar modo anônimo ou trocar de
+     aparelho gera um ID novo e conta como visitante novo. */
+  const dia=lhDay();
+  let novaSessao=true;
   try{
-    if(sessionStorage.getItem('lh_visit_counted'))return;
-    sessionStorage.setItem('lh_visit_counted','1');
+    if(sessionStorage.getItem('lh_visit_counted'))novaSessao=false;
+    else sessionStorage.setItem('lh_visit_counted','1');
   }catch(e){}
-  lhHit('visitas');
-  lhHit('visitas-dia-'+lhDay());
+  if(novaSessao){
+    lhHit('visitas');
+    lhHit('visitas-dia-'+dia);
+  }
+  try{
+    let dev=localStorage.getItem('lh_device_id');
+    if(!dev){
+      dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+      localStorage.setItem('lh_device_id',dev);
+      lhHit('visitas-unicas');
+    }
+    if(localStorage.getItem('lh_device_last_day')!==dia){
+      localStorage.setItem('lh_device_last_day',dia);
+      lhHit('visitas-unicas-dia-'+dia);
+    }
+  }catch(e){}
 })();
 </script>
 </body>

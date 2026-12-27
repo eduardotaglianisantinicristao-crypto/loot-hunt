@@ -19,7 +19,7 @@ header{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
 h2{font-size:17px;font-weight:900;margin:28px 0 4px}
 .h2sub{color:var(--muted);font-size:12.5px;margin-bottom:10px;line-height:1.5}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.cards.duo{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:700px){.cards{grid-template-columns:repeat(5,1fr)}.cards.duo{grid-template-columns:repeat(2,1fr)}}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px}
 .card.hero{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
 .card .lb{color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -31,9 +31,9 @@ h2{font-size:17px;font-weight:900;margin:28px 0 4px}
 .daybox .when{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .daybox.ontem .when{color:var(--muted)}
 .daybox .date{color:var(--muted);font-size:12px;margin:2px 0 12px}
-.daybox .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.daybox .nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .daybox .num .lb{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
-.daybox .num .vl{font-size:26px;font-weight:900}
+.daybox .num .vl{font-size:24px;font-weight:900}
 .daybox .conv{color:var(--muted);font-size:12px;margin-top:10px}
 .daybox .conv b{color:var(--text)}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
@@ -79,7 +79,8 @@ a{color:var(--accent)}
 
 <div class="wrap" id="panel" hidden>
 <header><span class="logo">LOOT <b>HUNT</b></span><span class="mut">· métricas do dono</span></header>
-<p class="sub">Visitas e cliques de saída pra Shopee, contados desde <b>27/12/2026</b> (dia em que o rastreio entrou no ar — antes disso não há contagem). <span id="updatedAt"></span></p>
+<p class="sub">Visitas e cliques de saída pra Shopee, contados desde <b>27/12/2026</b> (dia em que o rastreio entrou no ar — antes disso não há contagem; os testes do próprio dono entram na conta). <span id="updatedAt"></span></p>
+<p class="sub"><b>Visitas únicas</b> = aparelhos diferentes (o mesmo celular entrando 10 vezes conta 1). <b>Visitas totais</b> = cada entrada conta, mesmo sendo o mesmo aparelho. Limite honesto: limpar o navegador, usar modo anônimo ou trocar de aparelho conta como visitante novo.</p>
 <div class="row">
   <button class="btn" id="refreshBtn">🔄 Atualizar números</button>
   <button class="btn" id="csvBtn">📋 Exportar CSV</button>
@@ -94,7 +95,8 @@ a{color:var(--accent)}
   <div class="daybox hoje">
     <div class="when">Hoje</div><div class="date" id="hojeData"></div>
     <div class="nums">
-      <div class="num"><div class="lb">Visitas</div><div class="vl" id="hojeVisitas">…</div></div>
+      <div class="num"><div class="lb">Únicas</div><div class="vl" id="hojeUnicas">…</div></div>
+      <div class="num"><div class="lb">Totais</div><div class="vl" id="hojeVisitas">…</div></div>
       <div class="num"><div class="lb">Cliques Shopee</div><div class="vl" id="hojeCliques">…</div></div>
     </div>
     <div class="conv" id="hojeConv"></div>
@@ -102,7 +104,8 @@ a{color:var(--accent)}
   <div class="daybox ontem">
     <div class="when">Ontem</div><div class="date" id="ontemData"></div>
     <div class="nums">
-      <div class="num"><div class="lb">Visitas</div><div class="vl" id="ontemVisitas">…</div></div>
+      <div class="num"><div class="lb">Únicas</div><div class="vl" id="ontemUnicas">…</div></div>
+      <div class="num"><div class="lb">Totais</div><div class="vl" id="ontemVisitas">…</div></div>
       <div class="num"><div class="lb">Cliques Shopee</div><div class="vl" id="ontemCliques">…</div></div>
     </div>
     <div class="conv" id="ontemConv"></div>
@@ -110,17 +113,18 @@ a{color:var(--accent)}
 </div>
 
 <h2>Total desde 27/12/2026</h2>
-<p class="h2sub">Soma de todo o período com rastreio.</p>
+<p class="h2sub">Soma de todo o período com rastreio. Únicas = aparelhos diferentes desde 27/12/2026 (a soma das únicas de cada dia pode passar desse total, porque o mesmo aparelho conta de novo em outro dia).</p>
 <div class="cards">
-  <div class="card"><div class="lb">Visitas</div><div class="vl" id="vVisitas">…</div><div class="dt">1 por sessão de navegação</div></div>
+  <div class="card"><div class="lb">Visitas únicas</div><div class="vl" id="vUnicas">…</div><div class="dt">aparelhos diferentes</div></div>
+  <div class="card"><div class="lb">Visitas totais</div><div class="vl" id="vVisitas">…</div><div class="dt">cada entrada, 1 por sessão</div></div>
   <div class="card"><div class="lb">Cliques pra Shopee</div><div class="vl" id="vCliques">…</div><div class="dt">card, sacola, fila e abrir todos</div></div>
-  <div class="card"><div class="lb">Clique por visita</div><div class="vl" id="vConv">…</div><div class="dt">cliques ÷ visitas</div></div>
+  <div class="card"><div class="lb">Clique por visita</div><div class="vl" id="vConv">…</div><div class="dt">cliques ÷ visitas totais</div></div>
   <div class="card"><div class="lb">Cliques na vitrine</div><div class="vl" id="vVitrine">…</div><div class="dt">link da vitrine Shopee</div></div>
 </div>
 
 <h2>Últimos 7 dias</h2>
 <p class="h2sub">Dia a dia, do mais recente pro mais antigo. Dia anterior a 27/12/2026 aparece como “antes do rastreio” — não é zero de audiência, é dia sem contador.</p>
-<div class="scrollx"><table><thead><tr><th>Dia</th><th class="n">Visitas</th><th class="n">Cliques Shopee</th><th class="n">Clique/visita</th></tr></thead><tbody id="daysBody"></tbody></table></div>
+<div class="scrollx"><table><thead><tr><th>Dia</th><th class="n">Únicas</th><th class="n">Totais</th><th class="n">Cliques Shopee</th><th class="n">Clique/visita</th></tr></thead><tbody id="daysBody"></tbody></table></div>
 
 <h2>Por categoria</h2>
 <p class="h2sub">Aberturas = vezes que a categoria foi aberta no site. Cliques = saídas pra Shopee em produtos daquela categoria.</p>
@@ -135,7 +139,7 @@ a{color:var(--accent)}
 <div id="localLog"></div>
 
 <div class="note">
-<b>Clique não é compra.</b> Aqui você vê quantas pessoas saíram do LOOT HUNT pra Shopee, em qual produto e quando. Se a pessoa comprou de verdade — e quanto rendeu de comissão — só aparece na <b>central de afiliados da Shopee</b>. Use este painel pra saber o que chama atenção; use a central pra saber o que pagou.
+<b>Únicas × totais:</b> se únicas = 1 e totais = 10, foi um aparelho só entrando 10 vezes. Se únicas sobe, é gente/aparelho novo chegando. <b>Clique não é compra.</b> Aqui você vê quantas pessoas saíram do LOOT HUNT pra Shopee, em qual produto e quando. Se a pessoa comprou de verdade — e quanto rendeu de comissão — só aparece na <b>central de afiliados da Shopee</b>. Use este painel pra saber o que chama atenção; use a central pra saber o que pagou.
 </div>
 </div>
 
@@ -212,7 +216,7 @@ function fmt(v){return v==null?'…':Number(v).toLocaleString('pt-BR')}
 function convTxt(visitas,cliques){
   if(visitas==null||cliques==null)return '';
   if(!visitas)return 'sem visita registrada ainda';
-  return '<b>'+Math.round(cliques/visitas*100)+'%</b> das visitas clicaram pra Shopee';
+  return '<b>'+Math.round(cliques/visitas*100)+'%</b> das visitas totais clicaram pra Shopee';
 }
 function dayCell(key,prefix){
   if(key<TRACKING_START)return '<span class="mut">antes do rastreio</span>';
@@ -223,14 +227,17 @@ function render(){
   const hp=dayParts(hoje),op=dayParts(ontem);
   $('hojeData').textContent=hp.week+' · '+hp.label;
   $('ontemData').textContent=op.week+' · '+op.label+(ontem<TRACKING_START?' · antes do rastreio':'');
+  $('hojeUnicas').textContent=fmt(values['visitas-unicas-dia-'+hoje]);
   $('hojeVisitas').textContent=fmt(values['visitas-dia-'+hoje]);
   $('hojeCliques').textContent=fmt(values['cliques-dia-'+hoje]);
   $('hojeConv').innerHTML=convTxt(values['visitas-dia-'+hoje],values['cliques-dia-'+hoje]);
+  $('ontemUnicas').innerHTML=ontem<TRACKING_START?'—':fmt(values['visitas-unicas-dia-'+ontem]);
   $('ontemVisitas').innerHTML=ontem<TRACKING_START?'—':fmt(values['visitas-dia-'+ontem]);
   $('ontemCliques').innerHTML=ontem<TRACKING_START?'—':fmt(values['cliques-dia-'+ontem]);
   $('ontemConv').innerHTML=ontem<TRACKING_START
     ?'o rastreio começou em 27/12/2026; este dia não foi contado'
     :convTxt(values['visitas-dia-'+ontem],values['cliques-dia-'+ontem]);
+  $('vUnicas').textContent=fmt(values['visitas-unicas']);
   $('vVisitas').textContent=fmt(values['visitas']);
   $('vCliques').textContent=fmt(values['cliques-total']);
   $('vVitrine').textContent=fmt(values['cliques-vitrine']);
@@ -242,7 +249,7 @@ function render(){
     const vis=values['visitas-dia-'+k],cli=values['cliques-dia-'+k];
     const conv=(k<TRACKING_START||vis==null||cli==null||!vis)?'<span class="mut">—</span>':Math.round(cli/vis*100)+'%';
     const bar=(k>=TRACKING_START&&vis)?'<div class="mini"><i style="width:'+Math.max(4,Math.round(vis/maxDay*100))+'%"></i></div>':'';
-    return '<tr'+(o===0?' class="hoje"':'')+'><td>'+dp.label+' <span class="mut">'+dp.week+(o===0?' · hoje':o===1?' · ontem':'')+'</span>'+bar+'</td><td class="n">'+dayCell(k,'visitas-dia-')+'</td><td class="n">'+dayCell(k,'cliques-dia-')+'</td><td class="n">'+conv+'</td></tr>';
+    return '<tr'+(o===0?' class="hoje"':'')+'><td>'+dp.label+' <span class="mut">'+dp.week+(o===0?' · hoje':o===1?' · ontem':'')+'</span>'+bar+'</td><td class="n">'+dayCell(k,'visitas-unicas-dia-')+'</td><td class="n">'+dayCell(k,'visitas-dia-')+'</td><td class="n">'+dayCell(k,'cliques-dia-')+'</td><td class="n">'+conv+'</td></tr>';
   }).join('');
   const catRows=CATS.map(cat=>({
     cat:cat,
@@ -295,8 +302,8 @@ async function loadAll(){
   /* Prioridade: total + hoje/ontem/7 dias primeiro (17 contadores, 1 lote),
      depois categorias, depois produtos. Cache salvo a cada lote — fechar o
      painel no meio não perde o que já leu. */
-  const priority=['visitas','cliques-total','cliques-vitrine'];
-  for(let o=0;o<7;o++){const k=dayKey(o);priority.push('visitas-dia-'+k,'cliques-dia-'+k)}
+  const priority=['visitas','visitas-unicas','cliques-total','cliques-vitrine'];
+  for(let o=0;o<7;o++){const k=dayKey(o);priority.push('visitas-unicas-dia-'+k,'visitas-dia-'+k,'cliques-dia-'+k)}
   const rest=[];
   CATS.forEach(cat=>{if(cat.id)rest.push('categoria-'+cat.id);if(cat.cat)rest.push('clique-categoria-'+slug(cat.cat))});
   PRODUCTS.forEach(p=>rest.push('clique-produto-'+p.id));
@@ -327,10 +334,10 @@ function start(){
 $('refreshBtn').onclick=loadAll;
 $('csvBtn').onclick=()=>{
   const lines=['LOOT HUNT — métricas (rastreio desde 27/12/2026)',''];
-  lines.push('dia;visitas;cliques_shopee');
+  lines.push('dia;visitas_unicas;visitas_totais;cliques_shopee');
   for(let o=6;o>=0;o--){
     const k=dayKey(o);
-    lines.push(k+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(values['cliques-dia-'+k]||0)));
+    lines.push(k+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-unicas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(values['visitas-dia-'+k]||0))+';'+(k<TRACKING_START?'antes do rastreio':(values['cliques-dia-'+k]||0)));
   }
   lines.push('','categoria;aberturas;cliques_shopee');
   CATS.forEach(cat=>{
@@ -339,7 +346,7 @@ $('csvBtn').onclick=()=>{
   lines.push('','produto;categoria;preco_exibido;cliques');
   PRODUCTS.map(p=>({p:p,n:values['clique-produto-'+p.id]||0})).sort((a,b)=>b.n-a.n)
     .forEach(x=>lines.push('"'+x.p.name.replace(/"/g,'""')+'";'+x.p.category+';'+(x.p.priceCents/100).toFixed(2).replace('.',',')+';'+x.n));
-  lines.push('','visitas_total;'+(values['visitas']||0),'cliques_shopee_total;'+(values['cliques-total']||0),'cliques_vitrine;'+(values['cliques-vitrine']||0));
+  lines.push('','visitas_unicas_total;'+(values['visitas-unicas']||0),'visitas_totais;'+(values['visitas']||0),'cliques_shopee_total;'+(values['cliques-total']||0),'cliques_vitrine;'+(values['cliques-vitrine']||0));
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='loot-hunt-metricas.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
